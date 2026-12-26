@@ -3,103 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy Birthday, Shilpa Routh!</title>
+  <title>Happy Birthday, Shilpa Raut!</title>
   <style>
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #071b24;
+      background: radial-gradient(circle at top, #12284c, #060e1f);
       color: #f4f7f8;
       font-family: system-ui, -apple-system, sans-serif;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
+      overflow: hidden;
     }
+
     .card {
+      position: relative;
+      z-index: 2;
       max-width: 440px;
-      padding: 36px 28px;
-      border-radius: 18px;
-      background: #0e2c3a;
-      border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      width: 100%;
+      padding: 36px 26px;
+      border-radius: 20px;
+      background: rgba(14, 44, 58, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
     }
+
     .badge {
       display: inline-block;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(230, 57, 70, 0.18);
-      color: #ff758f;
+      background: rgba(230, 57, 70, 0.2);
+      color: #ff8a93;
       font-size: 0.85rem;
+      font-weight: 600;
       margin-bottom: 14px;
     }
+
     h1 {
-      margin: 0 0 8px;
-      font-size: 2.1rem;
-      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      font-size: 2rem;
+      color: #ffffff;
     }
-    .date {
-      font-size: 0.95rem;
-      color: #ffd166;
-      margin-bottom: 16px;
-      font-weight: 600;
-    }
+
     p {
-      margin: 0 0 22px;
+      margin: 0 0 24px;
       color: #c8d8df;
       line-height: 1.6;
-    }
-    button {
-      background: #e63946;
-      color: #fff;
-      border: 0;
-      padding: 12px 24px;
-      border-radius: 999px;
       font-size: 1rem;
-      font-weight: 600;
+    }
+
+    button {
+      background: linear-gradient(135deg, #e63946, #ff6b6b);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(230, 57, 70, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    button:hover {
-      background: #d62839;
+
+    button:active {
+      transform: scale(0.95);
     }
+
     #wish-note {
-      margin-top: 18px;
-      min-height: 24px;
+      margin-top: 22px;
+      min-height: 28px;
       color: #ffd166;
-      font-weight: 500;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="badge">Birthday Special</div>
-    <h1>Happy Birthday, Shilpa Routh!</h1>
-    <div class="date">01.01.2027</div>
-    <p>Wishing you a year filled with health, joy, courage, and big milestones ahead.</p>
-    <button onclick="showWish()">Open Birthday Note</button>
+    <div class="badge">🎉 Birthday Special</div>
+    <h1>Happy Birthday,<br>Shilpa Raut!</h1>
+    <p>Click the button below to celebrate today's special day!</p>
+    <button onclick="celebrateBirthday()">Click Here 🎆</button>
     <div id="wish-note"></div>
-<audio id="bday-audio" src="./celebration.mp3" preload="auto"></audio>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-script>
-  function launchConfetti() {
-    const end = Date.now() + 2500;
-    (function frame() {
-      confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
-      confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
-      if (Date.now() < end) requestAnimationFrame(frame);
-    }());
-  }
+  </div>
 
-  window.showWish = function () {
-    const audio = document.getElementById("bday-audio");
-    if (audio) {
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    function playFireworkSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+
+      const popTimes = [0, 0.4, 0.9, 1.4, 2.0];
+      popTimes.forEach((delay) => {
+        const bufferSize = ctx.sampleRate * 0.2;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.04));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.35, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.2);
+
+        noise.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(ctx.currentTime + delay);
+      });
+
+      const notes = [523.25, 523.25, 587.33, 523.25, 698.46, 659.25];
+      const noteDelays = [0.2, 0.45, 0.7, 1.05, 1.4, 1.75];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + noteDelays[i]);
+
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + noteDelays[i]);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + noteDelays[i] + 0.35);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + noteDelays[i]);
+        osc.stop(ctx.currentTime + noteDelays[i] + 0.38);
+      });
     }
-    launchConfetti();
-    document.getElementById("wish-note").textContent = "Happy Birthday, Shilpa Routh — may every goal you chase come closer on 01.01.2027 and beyond.";
-  };
-</script>
 
+    function launchFireworks() {
+      const duration = 5000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1 };
+
+      function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      const interval = setInterval(function () {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+        const particleCount = 45 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, {
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+        }));
+        confetti(Object.assign({}, defaults, {
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+        }));
+      }, 250);
+    }
+
+    function celebrateBirthday() {
+      playFireworkSound();
+      launchFireworks();
+      document.getElementById("wish-note").textContent =
+        "🎉 Happy Birthday, Shilpa Routh! Today is your day, enjoy and may all your dreams come true! 🎂✨";
+    }
+  </script>
 </body>
 </html>
