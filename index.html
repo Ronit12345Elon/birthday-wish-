@@ -78,47 +78,9 @@
     <p>Wishing you a year filled with health, joy, courage, and big milestones ahead.</p>
     <button onclick="showWish()">Open Birthday Note</button>
     <div id="wish-note"></div>
+<audio id="bday-audio" src="./celebration.mp3" preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <script>
- <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-<script>
-  function playCelebration() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-
-    for (let i = 0; i < 2; i++) {
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let j = 0; j < data.length; j++) {
-        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / (ctx.sampleRate * 0.2), 2);
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.25 + 0.2);
-      noise.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(ctx.currentTime + i * 0.25);
-    }
-
-    const notes = [392.00, 392.00, 440.00, 392.00, 523.25, 493.88];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const start = ctx.currentTime + 0.6 + idx * 0.35;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.1, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.35);
-    });
-  }
-
   function launchConfetti() {
     const end = Date.now() + 2500;
     (function frame() {
@@ -129,12 +91,15 @@
   }
 
   window.showWish = function () {
-    playCelebration();
+    const audio = document.getElementById("bday-audio");
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
     launchConfetti();
     document.getElementById("wish-note").textContent = "Happy Birthday, Shilpa Routh — may every goal you chase come closer on 01.01.2027 and beyond.";
   };
-</script>   
-
+</script>
 
 </body>
 </html>
