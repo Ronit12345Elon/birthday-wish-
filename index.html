@@ -80,89 +80,60 @@
     <div id="wish-note"></div>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <script>
-  function getAudioContext() {
+ <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+  function playCelebration() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!window.__wishAudioCtx) window.__wishAudioCtx = new AudioCtx();
-    if (window.__wishAudioCtx.state === 'suspended') window.__wishAudioCtx.resume();
-    return window.__wishAudioCtx;
-  }
-  function playFirecrackerPop(ctx, offset = 0) {
-    const duration = 0.22;
-    const bufferSize = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.4);
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+
+    for (let i = 0; i < 2; i++) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < data.length; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / (ctx.sampleRate * 0.2), 2);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.25 + 0.2);
+      noise.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(ctx.currentTime + i * 0.25);
     }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1400, ctx.currentTime + offset);
-    filter.Q.setValueAtTime(0.8, ctx.currentTime + offset);
-    const gain = ctx.createGain();
-    const start = ctx.currentTime + offset;
-    gain.gain.setValueAtTime(0.001, start);
-    gain.gain.exponentialRampToValueAtTime(0.45, start + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start(start);
-    noise.stop(start + duration);
-  }
-  function playBirthdayChime(ctx, offset = 0.65) {
-    const melody = [
-      { freq: 392.00, dur: 0.22 }, { freq: 392.00, dur: 0.22 },
-      { freq: 440.00, dur: 0.35 }, { freq: 392.00, dur: 0.35 },
-      { freq: 523.25, dur: 0.38 }, { freq: 493.88, dur: 0.65 }
-    ];
-    let cursor = ctx.currentTime + offset;
-    melody.forEach((note) => {
+
+    const notes = [392.00, 392.00, 440.00, 392.00, 523.25, 493.88];
+    notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const start = ctx.currentTime + 0.6 + idx * 0.35;
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(note.freq, cursor);
-      gain.gain.setValueAtTime(0.001, cursor);
-      gain.gain.exponentialRampToValueAtTime(0.12, cursor + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, cursor + note.dur);
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.1, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(cursor);
-      osc.stop(cursor + note.dur + 0.05);
-      cursor += note.dur + 0.05;
+      osc.start(start);
+      osc.stop(start + 0.35);
     });
   }
-  function playCelebrationSound() {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    playFirecrackerPop(ctx, 0);
-    playFirecrackerPop(ctx, 0.24);
-    playBirthdayChime(ctx, 0.65);
-  }
+
   function launchConfetti() {
-    const end = Date.now() + 3000;
+    const end = Date.now() + 2500;
     (function frame() {
       confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
       confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
       if (Date.now() < end) requestAnimationFrame(frame);
     }());
   }
-  window.addEventListener('load', () => {
-    launchConfetti();
-    document.addEventListener('click', function onFirstClick() {
-      playCelebrationSound();
-      document.removeEventListener('click', onFirstClick);
-    });
-  });
-  window.showWish = function () {
-    document.getElementById("wish-note").textContent = "Happy Birthday, Shilpa Routh - may every goal you chase come closer on 01.01.2027 and beyond.";
-    playCelebrationSound();
-    launchConfetti();
-  };
-</script>  </div>
 
+  window.showWish = function () {
+    playCelebration();
+    launchConfetti();
+    document.getElementById("wish-note").textContent = "Happy Birthday, Shilpa Routh — may every goal you chase come closer on 01.01.2027 and beyond.";
+  };
+</script>   
 
 
 </body>
